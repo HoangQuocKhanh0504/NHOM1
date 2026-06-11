@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản Phẩm | FJ COMPUTER - Laptop Gaming & PC Gaming</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Space Grotesk', sans-serif; background: #0a0a0f; color: #fff; overflow-x: hidden; }
+        .navbar { position: sticky; top: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); z-index: 1000; padding: 0.8rem 2rem; border-bottom: 1px solid rgba(255,107,35,0.3); }
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 800; background: linear-gradient(135deg, #ff6b35, #f7931e); -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration: none; }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: 500; transition: 0.3s; font-size: 14px; }
+        .nav-links a:hover, .nav-links a.active { color: #ff6b35; }
+        .cart-icon { position: relative; cursor: pointer; font-size: 22px; }
+        .cart-count { position: absolute; top: -10px; right: -12px; background: #ff6b35; color: white; font-size: 10px; padding: 2px 6px; border-radius: 20px; }
+        .lang-switcher { position: relative; cursor: pointer; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 8px 14px; border-radius: 40px; transition: 0.3s; border: 1px solid rgba(255,107,35,0.3); }
+        .lang-switcher:hover { background: rgba(255,107,35,0.2); border-color: #ff6b35; }
+        .lang-flag { font-size: 18px; }
+        .lang-text { font-size: 13px; font-weight: 600; color: white; }
+        .lang-dropdown { position: absolute; top: 50px; right: 0; background: rgba(10,15,26,0.98); backdrop-filter: blur(20px); border-radius: 16px; border: 1px solid rgba(255,107,35,0.3); overflow: hidden; min-width: 140px; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s; z-index: 100; }
+        .lang-switcher:hover .lang-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .lang-option { padding: 12px 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.3s; color: rgba(255,255,255,0.8); }
+        .lang-option:hover { background: rgba(255,107,35,0.2); color: #ff6b35; }
+        .avatar-btn { width: 45px; height: 45px; border-radius: 50%; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; border: 2px solid rgba(255,255,255,0.3); overflow: hidden; color: white; background: linear-gradient(135deg, #ff6b35, #f7931e); box-shadow: 0 0 10px rgba(255,107,35,0.3); }
+        .avatar-btn span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+        .avatar-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        .avatar-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(255,107,35,0.5); }
+        
+        /* User Dashboard Card */
+        .user-dashboard {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 380px;
+            background: linear-gradient(135deg, #0a0f1a, #06080f);
+            backdrop-filter: blur(20px);
+            border-radius: 28px;
+            border: 1px solid rgba(255,107,53,0.4);
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(50px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.68,-0.55,0.265,1.55);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        .user-dashboard.active { opacity: 1; visibility: visible; transform: translateX(0) scale(1); }
+        .dashboard-cover { height: 80px; background: linear-gradient(135deg, #ff6b35, #f7931e); border-radius: 28px 28px 0 0; }
+        .dashboard-avatar-wrapper { display: flex; justify-content: center; margin-top: -40px; margin-bottom: 16px; }
+        .dashboard-avatar-large { 
+            width: 90px; height: 90px; border-radius: 50%; 
+            background: linear-gradient(135deg, #ff6b35, #f7931e); 
+            border: 4px solid #0a0f1a; 
+            display: flex; align-items: center; justify-content: center; 
+            overflow: hidden; cursor: pointer; transition: 0.3s; 
+            position: relative; 
+        }
+        .dashboard-avatar-large:hover { transform: scale(1.05); }
+        .dashboard-avatar-large img { width: 100%; height: 100%; object-fit: cover; }
+        .dashboard-avatar-large span { 
+            font-size: 38px; font-weight: 800; color: white; 
+            display: flex; align-items: center; justify-content: center; 
+            width: 100%; height: 100%;
+        }
+        .edit-avatar-icon { position: absolute; bottom: 2px; right: 2px; background: #ff6b35; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; border: 2px solid #0a0f1a; color: white; z-index: 3; }
+        .dashboard-body { padding: 0 24px 24px; text-align: center; }
+        .dashboard-name { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; color: white; }
+        .dashboard-email { color: rgba(255,255,255,0.5); font-size: 0.75rem; margin-bottom: 12px; word-break: break-all; }
+        .member-tier { display: inline-block; background: rgba(255,107,53,0.2); padding: 5px 14px; border-radius: 20px; font-size: 0.7rem; color: #ff6b35; margin-bottom: 20px; font-weight: 500; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+        .stat-item { background: rgba(255,255,255,0.05); padding: 14px 8px; border-radius: 16px; text-align: center; transition: 0.3s; }
+        .stat-item:hover { background: rgba(255,107,53,0.1); transform: translateY(-3px); }
+        .stat-icon { font-size: 24px; color: #ff6b35; margin-bottom: 8px; }
+        .stat-number { font-size: 1.3rem; font-weight: 700; color: white; }
+        .stat-label { font-size: 0.65rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.5px; }
+        .dashboard-menu { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 16px; }
+        .menu-item { padding: 12px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; border-radius: 14px; transition: 0.3s; color: rgba(255,255,255,0.8); font-size: 14px; }
+        .menu-item:hover { background: rgba(255,107,53,0.1); color: #ff6b35; }
+        .menu-item i { width: 24px; font-size: 18px; }
+        
+        .page-header { background: linear-gradient(135deg, #0f0f1a, #050508); padding: 3rem 2rem; text-align: center; border-bottom: 1px solid rgba(255,107,35,0.2); }
+        .page-header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .page-header h1 span { background: linear-gradient(135deg, #ff6b35, #f7931e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .page-header p { color: rgba(255,255,255,0.5); }
+        .main-container { max-width: 1400px; margin: 0 auto; padding: 2rem; display: grid; grid-template-columns: 280px 1fr; gap: 2rem; }
+        .filters-sidebar { background: rgba(255,255,255,0.03); border-radius: 24px; padding: 1.5rem; height: fit-content; position: sticky; top: 90px; border: 1px solid rgba(255,107,35,0.15); }
+        .filter-section { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .filter-section h3 { font-size: 1rem; margin-bottom: 1rem; color: #ff6b35; }
+        .filter-category { display: flex; flex-direction: column; gap: 0.8rem; }
+        .filter-category label { display: flex; align-items: center; gap: 10px; cursor: pointer; color: rgba(255,255,255,0.7); font-size: 0.9rem; transition: 0.3s; }
+        .filter-category label:hover { color: #ff6b35; }
+        .filter-category input { width: 18px; height: 18px; cursor: pointer; accent-color: #ff6b35; }
+        .price-inputs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .price-inputs input { width: 100%; padding: 0.5rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; }
+        .price-inputs input::placeholder { color: rgba(255,255,255,0.4); }
+        .filter-btn { width: 100%; padding: 0.7rem; background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; border-radius: 30px; color: white; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+        .products-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .products-count { color: rgba(255,255,255,0.5); }
+        .sort-select { padding: 0.5rem 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: white; cursor: pointer; }
+        .search-box { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 40px; padding: 0.5rem 1rem; gap: 10px; min-width: 250px; }
+        .search-box i { color: rgba(255,255,255,0.5); }
+        .search-box input { background: transparent; border: none; color: white; font-size: 0.9rem; width: 100%; outline: none; }
+        .search-box input::placeholder { color: rgba(255,255,255,0.4); }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .product-card { background: rgba(255,255,255,0.03); border-radius: 24px; overflow: hidden; transition: all 0.4s; border: 1px solid rgba(255,107,53,0.15); cursor: pointer; }
+        .product-card:hover { transform: translateY(-8px); border-color: #ff6b35; box-shadow: 0 20px 40px rgba(255,107,53,0.15); }
+        .product-badge { position: absolute; top: 12px; left: 12px; background: #ff6b35; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; z-index: 1; }
+        .product-image { width: 100%; height: 220px; object-fit: cover; transition: 0.3s; }
+        .product-card:hover .product-image { transform: scale(1.02); }
+        .product-info { padding: 1.2rem; }
+        .product-category { font-size: 0.7rem; color: #ff6b35; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+        .product-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .product-specs { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-bottom: 1rem; line-height: 1.4; }
+        .product-price { font-size: 1.3rem; font-weight: 700; color: #ff6b35; margin-bottom: 1rem; }
+        .old-price { font-size: 0.8rem; color: rgba(255,255,255,0.3); text-decoration: line-through; margin-left: 0.5rem; }
+        .add-to-cart { width: 100%; padding: 0.7rem; background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; border-radius: 30px; color: white; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .add-to-cart:hover { transform: scale(1.02); }
+        .cart-sidebar { position: fixed; top: 0; right: -500px; width: 500px; height: 100vh; background: #0a0f1a; z-index: 1002; transition: 0.3s; display: flex; flex-direction: column; }
+        .cart-sidebar.open { right: 0; }
+        .cart-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; }
+        .cart-items { flex: 1; overflow-y: auto; padding: 1rem; }
+        .cart-footer { padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .cart-total { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; }
+        .product-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); z-index: 2000; display: none; align-items: center; justify-content: center; }
+        .product-modal.active { display: flex; }
+        .modal-content { background: linear-gradient(135deg, #0a0f1a, #05080f); border-radius: 32px; max-width: 1000px; width: 90%; max-height: 85vh; overflow-y: auto; border: 1px solid rgba(255,107,53,0.3); animation: modalIn 0.3s; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .modal-header { padding: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 1.5rem; color: white; }
+        .close-modal { font-size: 28px; cursor: pointer; color: rgba(255,255,255,0.5); transition: 0.3s; }
+        .close-modal:hover { color: #ff6b35; }
+        .modal-body { padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .modal-image img { width: 100%; border-radius: 20px; }
+        .modal-info h3 { color: #ff6b35; margin-bottom: 1rem; font-size: 1.2rem; }
+        .spec-list { list-style: none; margin-bottom: 1.5rem; }
+        .spec-list li { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; gap: 1rem; }
+        .spec-icon { width: 30px; color: #ff6b35; }
+        .component-section { margin-top: 1.5rem; background: rgba(255,255,255,0.03); border-radius: 20px; padding: 1rem; }
+        .component-title { font-weight: 700; color: #ff6b35; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 8px; }
+        .component-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+        .component-item { background: rgba(255,255,255,0.05); padding: 0.8rem; border-radius: 12px; text-align: center; }
+        .component-item i { font-size: 24px; color: #ff6b35; margin-bottom: 0.3rem; }
+        .component-name { font-size: 0.7rem; color: rgba(255,255,255,0.7); }
+        .component-desc { font-size: 0.8rem; font-weight: 600; }
+        .modal-price { font-size: 1.8rem; font-weight: 700; color: #ff6b35; margin: 1rem 0; }
+        .modal-buttons { display: flex; gap: 1rem; margin-top: 1rem; }
+        .modal-buy-btn { flex: 1; padding: 0.8rem; background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; border-radius: 30px; color: white; font-weight: 600; cursor: pointer; }
+        .toast { position: fixed; bottom: 30px; right: 30px; background: #1a1a2e; border-left: 4px solid #ff6b35; padding: 1rem 1.5rem; border-radius: 12px; z-index: 2100; color: white; animation: slideInRight 0.3s; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        footer { text-align: center; padding: 2rem; color: rgba(255,255,255,0.4); border-top: 1px solid rgba(255,107,53,0.1); margin-top: 2rem; }
+        @media (max-width: 900px) { .main-container { grid-template-columns: 1fr; } .filters-sidebar { position: static; } .cart-sidebar { width: 100%; } .modal-body { grid-template-columns: 1fr; } }
+        
+        /* Avatar Modal */
+        .avatar-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); z-index: 2000; display: none; align-items: center; justify-content: center; }
+        .avatar-modal.active { display: flex; }
+        .avatar-modal-content { background: linear-gradient(135deg, #0a0f1a, #05080f); border-radius: 32px; padding: 2rem; width: 90%; max-width: 500px; border: 1px solid rgba(255,107,53,0.3); animation: modalIn 0.3s; }
+        .avatar-preview { text-align: center; margin-bottom: 2rem; }
+        .avatar-preview-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #ff6b35, #f7931e); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800; overflow: hidden; color: white; }
+        .avatar-preview-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .avatar-option-btn { padding: 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; color: white; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .avatar-option-btn:hover { background: rgba(255,107,53,0.2); border-color: #ff6b35; }
+        .color-options { display: flex; gap: 12px; justify-content: center; margin: 1rem 0; flex-wrap: wrap; }
+        .color-option { width: 45px; height: 45px; border-radius: 50%; cursor: pointer; transition: 0.3s; border: 2px solid transparent; }
+        .color-option.selected { border-color: white; transform: scale(1.1); }
+        .file-input { display: none; }
+        .apply-avatar-btn { width: 100%; padding: 0.8rem; background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; border-radius: 30px; color: white; font-weight: 600; cursor: pointer; margin-top: 1rem; transition: 0.3s; }
+        .apply-avatar-btn:hover { transform: translateY(-2px); }
+
+        /* Chat Widget */
+        .chat-widget { position: fixed; bottom: 30px; right: 30px; z-index: 10000; }
+        .chat-button { width: 65px; height: 65px; border-radius: 50%; background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; cursor: pointer; box-shadow: 0 5px 20px rgba(255,107,35,0.4); transition: all 0.3s; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; position: relative; }
+        .chat-button:hover { transform: scale(1.1); box-shadow: 0 8px 30px rgba(255,107,35,0.6); }
+        .chat-badge { position: absolute; top: -5px; right: -5px; background: #ff4444; color: white; font-size: 11px; padding: 2px 6px; border-radius: 20px; font-weight: 600; display: none; }
+        .chat-box { position: fixed; bottom: 110px; right: 30px; width: 380px; height: 500px; background: linear-gradient(135deg, #0a0f1a, #06080f); border-radius: 24px; border: 1px solid rgba(255,107,53,0.4); box-shadow: 0 25px 50px rgba(0,0,0,0.5); display: flex; flex-direction: column; overflow: hidden; transform: scale(0); opacity: 0; transition: all 0.3s cubic-bezier(0.68,-0.55,0.265,1.55); transform-origin: bottom right; z-index: 10000; }
+        .chat-box.open { transform: scale(1); opacity: 1; }
+        .chat-header { padding: 1rem; background: linear-gradient(135deg, rgba(255,107,53,0.2), rgba(247,147,30,0.1)); border-bottom: 1px solid rgba(255,107,53,0.3); display: flex; justify-content: space-between; align-items: center; }
+        .chat-header h3 { color: #ff6b35; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+        .chat-header .close-chat { cursor: pointer; font-size: 20px; color: rgba(255,255,255,0.5); transition: 0.3s; }
+        .chat-header .close-chat:hover { color: #ff6b35; }
+        .chat-messages-area { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+        .chat-message { max-width: 85%; padding: 0.6rem 1rem; border-radius: 18px; font-size: 0.85rem; line-height: 1.4; position: relative; }
+        .chat-message.user { background: linear-gradient(135deg, #ff6b35, #f7931e); align-self: flex-end; border-bottom-right-radius: 5px; }
+        .chat-message.staff { background: rgba(255,255,255,0.08); align-self: flex-start; border-bottom-left-radius: 5px; border-left: 3px solid #ff6b35; }
+        .chat-message .msg-time { font-size: 0.6rem; color: rgba(255,255,255,0.5); margin-top: 5px; text-align: right; }
+        .chat-input-area { padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; gap: 0.8rem; background: rgba(0,0,0,0.3); }
+        .chat-input-area input { flex: 1; padding: 0.7rem 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,107,53,0.3); border-radius: 30px; color: white; outline: none; font-size: 0.85rem; }
+        .chat-input-area input:focus { border-color: #ff6b35; }
+        .chat-input-area button { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; color: white; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+        .chat-input-area button:hover { transform: scale(1.05); }
+        .chat-footer { padding: 0.5rem; text-align: center; font-size: 0.6rem; color: rgba(255,255,255,0.3); border-top: 1px solid rgba(255,255,255,0.05); }
+        @media (max-width: 500px) { .chat-box { width: calc(100vw - 40px); right: 20px; bottom: 90px; height: 450px; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><i class="fas fa-microchip"></i> FJ COMPUTER</a>
+            <div class="nav-links">
+                <a href="index.html" data-key="navHome">TRANG CHỦ</a>
+                <a href="sanpham.html" class="active" data-key="navProducts">SẢN PHẨM</a>
+                <a href="thanhvien.html" data-key="navTeam">THÀNH VIÊN</a>
+                <a href="lienhe.html" data-key="navContact">LIÊN HỆ</a>
+                <div class="cart-icon" onclick="toggleCart()"><i class="fas fa-shopping-cart"></i><span class="cart-count" id="cartCount">0</span></div>
+                <div class="lang-switcher">
+                    <span class="lang-flag" id="currentFlag">🇻🇳</span>
+                    <span class="lang-text" id="currentLangText">VI</span>
+                    <i class="fas fa-chevron-down" style="font-size: 10px;"></i>
+                    <div class="lang-dropdown">
+                        <div class="lang-option" onclick="switchLanguage('vi')"><span>🇻🇳</span><span>Tiếng Việt</span></div>
+                        <div class="lang-option" onclick="switchLanguage('en')"><span>🇬🇧</span><span>English</span></div>
+                    </div>
+                </div>
+                <div class="avatar-btn" id="avatarBtn" onclick="toggleDashboard()">
+                    <span id="avatarText">👤</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- User Dashboard Card -->
+    <div class="user-dashboard" id="userDashboard">
+        <div class="dashboard-cover"></div>
+        <div class="dashboard-body">
+            <div class="dashboard-avatar-wrapper">
+                <div class="dashboard-avatar-large" id="dashboardAvatarLarge" onclick="openAvatarModal()">
+                    <span id="dashboardAvatarText">👤</span>
+                    <div class="edit-avatar-icon"><i class="fas fa-camera"></i></div>
+                </div>
+            </div>
+            <div class="dashboard-name" id="dashboardName">Guest</div>
+            <div class="dashboard-email" id="dashboardEmail">Not signed in</div>
+            <div class="member-tier" id="memberTier">👤 Guest Account</div>
+            <div class="stats-grid">
+                <div class="stat-item"><div class="stat-icon"><i class="fas fa-shopping-bag"></i></div><div class="stat-number" id="orderCount">0</div><div class="stat-label" data-key="ordersLabel">ORDERS</div></div>
+                <div class="stat-item"><div class="stat-icon"><i class="fas fa-star"></i></div><div class="stat-number" id="pointsCount">0</div><div class="stat-label" data-key="pointsLabel">POINTS</div></div>
+                <div class="stat-item"><div class="stat-icon"><i class="fas fa-gem"></i></div><div class="stat-number" id="tierLevel">Bronze</div><div class="stat-label" data-key="tierLabel">TIER</div></div>
+            </div>
+            <div class="dashboard-menu">
+                <div class="menu-item" onclick="viewOrders()"><i class="fas fa-history"></i> <span data-key="orderHistory">Lịch sử đơn hàng</span></div>
+                <div class="menu-item" onclick="viewWishlist()"><i class="fas fa-heart"></i> <span data-key="wishlist">Yêu thích</span></div>
+                <div class="menu-item" onclick="changePassword()"><i class="fas fa-key"></i> <span>Đổi mật khẩu</span></div>
+                <div class="menu-item" id="loginMenuItem" onclick="window.location.href='login.html'"><i class="fas fa-sign-in-alt"></i> Đăng nhập</div>
+                <div class="menu-item" id="logoutMenuItem" onclick="logout()" style="display: none;"><i class="fas fa-sign-out-alt"></i> <span data-key="signOut">Đăng xuất</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Avatar Modal -->
+    <div class="avatar-modal" id="avatarModal">
+        <div class="avatar-modal-content">
+            <h3 style="margin-bottom: 1.5rem; text-align: center; color: white;" data-key="changeAvatar">Change Profile Picture</h3>
+            <div class="avatar-preview">
+                <div class="avatar-preview-circle" id="avatarPreview"><span id="previewText">👤</span></div>
+            </div>
+            <div class="avatar-options">
+                <button class="avatar-option-btn" onclick="showUploadOption()"><i class="fas fa-upload"></i> <span data-key="uploadPhoto">Upload Photo</span></button>
+                <button class="avatar-option-btn" onclick="showColorOption()"><i class="fas fa-palette"></i> <span data-key="generateAvatar">Generate Avatar</span></button>
+            </div>
+            <div id="uploadSection" style="display: none;">
+                <input type="file" id="avatarFileInput" class="file-input" accept="image/jpeg,image/png,image/gif,image/webp">
+                <button class="avatar-option-btn" onclick="document.getElementById('avatarFileInput').click()" style="width: 100%;"><i class="fas fa-folder-open"></i> <span data-key="chooseImage">Choose Image</span></button>
+                <p style="font-size: 0.7rem; color: rgba(255,255,255,0.5); text-align: center; margin-top: 0.5rem;">Max 5MB. JPG, PNG, GIF, WEBP</p>
+            </div>
+            <div id="colorSection" style="display: none;">
+                <div class="color-options" id="colorOptions">
+                    <div class="color-option" style="background: #ff6b35;" onclick="selectColor('#ff6b35')"></div>
+                    <div class="color-option" style="background: #f7931e;" onclick="selectColor('#f7931e')"></div>
+                    <div class="color-option" style="background: #00d4ff;" onclick="selectColor('#00d4ff')"></div>
+                    <div class="color-option" style="background: #ff00e4;" onclick="selectColor('#ff00e4')"></div>
+                    <div class="color-option" style="background: #00ff88;" onclick="selectColor('#00ff88')"></div>
+                    <div class="color-option" style="background: #a855f7;" onclick="selectColor('#a855f7')"></div>
+                </div>
+            </div>
+            <button class="apply-avatar-btn" id="applyAvatarBtn" onclick="applyAvatar()"><i class="fas fa-check-circle"></i> <span data-key="applyBtn">Áp dụng</span></button>
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                <button class="avatar-option-btn" onclick="resetAvatar()" style="flex: 1; background: rgba(255,255,255,0.1);"><i class="fas fa-undo"></i> <span data-key="reset">Reset</span></button>
+                <button class="avatar-option-btn btn-close" onclick="closeAvatarModal()" style="flex: 1;"><i class="fas fa-times"></i> <span data-key="close">Close</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header"><h3><i class="fas fa-shopping-bag"></i> <span data-key="yourCart">Giỏ hàng</span></h3><i class="fas fa-times" onclick="toggleCart()" style="cursor:pointer;"></i></div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-footer"><div class="cart-total" id="cartTotal"><span data-key="total">Tổng:</span> 0đ</div><button class="add-to-cart" onclick="checkout()"><span data-key="checkoutBtn">Thanh toán</span></button></div>
+    </div>
+
+    <div id="productModal" class="product-modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2 id="modalTitle">Chi Tiết Sản Phẩm</h2><i class="fas fa-times close-modal" onclick="closeModal()"></i></div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="page-header"><h1>🔥 <span data-key="pageTitle">Sản Phẩm Gaming</span> 🔥</h1><p data-key="pageDesc">Laptop Gaming cao cấp | PC Gaming mạnh mẽ | Linh kiện chính hãng</p></div>
+
+    <div class="main-container">
+        <aside class="filters-sidebar">
+            <div class="filter-section"><h3><i class="fas fa-laptop"></i> <span data-key="categoryTitle">Danh mục</span></h3>
+                <div class="filter-category">
+                    <label><input type="checkbox" value="laptop" onchange="filterProducts()"> <span data-key="catLaptop">Laptop Gaming</span></label>
+                    <label><input type="checkbox" value="pc" onchange="filterProducts()"> <span data-key="catPC">PC Gaming</span></label>
+                    <label><input type="checkbox" value="accessory" onchange="filterProducts()"> <span data-key="catAccessory">Phụ kiện Gaming</span></label>
+                </div>
+            </div>
+            <div class="filter-section"><h3><i class="fas fa-tag"></i> <span data-key="brandTitle">Hãng</span></h3>
+                <div class="filter-category">
+                    <label><input type="checkbox" value="asus" onchange="filterProducts()"> ASUS</label>
+                    <label><input type="checkbox" value="acer" onchange="filterProducts()"> Acer</label>
+                    <label><input type="checkbox" value="msi" onchange="filterProducts()"> MSI</label>
+                    <label><input type="checkbox" value="lenovo" onchange="filterProducts()"> Lenovo</label>
+                    <label><input type="checkbox" value="gigabyte" onchange="filterProducts()"> Gigabyte</label>
+                    <label><input type="checkbox" value="logitech" onchange="filterProducts()"> Logitech</label>
+                    <label><input type="checkbox" value="hyperx" onchange="filterProducts()"> HyperX</label>
+                    <label><input type="checkbox" value="fpc" onchange="filterProducts()"> FJ Custom</label>
+                </div>
+            </div>
+            <div class="filter-section"><h3><i class="fas fa-dollar-sign"></i> <span data-key="priceTitle">Khoảng giá</span></h3>
+                <div class="price-inputs"><input type="number" id="minPrice" placeholder="Từ (VNĐ)" onchange="filterProducts()"><input type="number" id="maxPrice" placeholder="Đến (VNĐ)" onchange="filterProducts()"></div>
+            </div>
+            <button class="filter-btn" onclick="resetFilters()"><i class="fas fa-undo-alt"></i> <span data-key="resetBtn">Đặt lại bộ lọc</span></button>
+        </aside>
+
+        <main>
+            <div class="products-header">
+                <div class="products-count" id="productsCount">Hiển thị 0 sản phẩm</div>
+                <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="🔍 Tìm kiếm sản phẩm..." onkeyup="filterProducts()"></div>
+                <select class="sort-select" id="sortSelect" onchange="filterProducts()">
+                    <option value="default" data-key="sortDefault">Sắp xếp theo</option>
+                    <option value="price_asc" data-key="sortPriceAsc">Giá tăng dần</option>
+                    <option value="price_desc" data-key="sortPriceDesc">Giá giảm dần</option>
+                    <option value="name_asc" data-key="sortNameAsc">Tên A-Z</option>
+                </select>
+            </div>
+            <div class="products-grid" id="productsGrid"></div>
+        </main>
+    </div>
+
+    <footer><p>© 2025 FJ COMPUTER - <span data-key="footerText">Địa chỉ tin cậy cho game thủ Việt</span></p></footer>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <button class="chat-button" id="chatButton" onclick="toggleChat()">
+            <i class="fas fa-comment-dots"></i>
+            <span class="chat-badge" id="chatBadge">0</span>
+        </button>
+        <div class="chat-box" id="chatBox">
+            <div class="chat-header">
+                <h3><i class="fas fa-headset"></i> FJ COMPUTER Support</h3>
+                <i class="fas fa-times close-chat" onclick="toggleChat()"></i>
+            </div>
+            <div class="chat-messages-area" id="chatMessagesArea">
+                <div class="chat-message staff">
+                    Xin chào! Tôi là nhân viên tư vấn của FJ COMPUTER. Có thể giúp gì cho bạn hôm nay? 😊
+                    <div class="msg-time">Vừa xong</div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatMessageInput" placeholder="Nhập tin nhắn..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="chat-footer">
+                <span>📞 Hotline: 1900 1234 | ✉ support@fjcomputer.com</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+        
+        const translations = {
+            vi: { navHome:"TRANG CHỦ", navProducts:"SẢN PHẨM", navContact:"LIÊN HỆ", navTeam:"THÀNH VIÊN", pageTitle:"Sản Phẩm Gaming", pageDesc:"Laptop Gaming cao cấp | PC Gaming mạnh mẽ | Linh kiện chính hãng", categoryTitle:"Danh mục", brandTitle:"Hãng", priceTitle:"Khoảng giá", resetBtn:"Đặt lại bộ lọc", sortDefault:"Sắp xếp theo", sortPriceAsc:"Giá tăng dần", sortPriceDesc:"Giá giảm dần", sortNameAsc:"Tên A-Z", yourCart:"Giỏ hàng", total:"Tổng:", checkoutBtn:"Thanh toán", footerText:"Địa chỉ tin cậy cho game thủ Việt", catLaptop:"Laptop Gaming", catPC:"PC Gaming", catAccessory:"Phụ kiện Gaming", addToCart:"Thêm vào giỏ", cartEmpty:"Giỏ hàng trống", loginRequired:"Vui lòng đăng nhập!", ordersLabel:"ĐƠN HÀNG", pointsLabel:"ĐIỂM", tierLabel:"HẠNG", orderHistory:"Lịch sử đơn hàng", wishlist:"Yêu thích", signOut:"Đăng xuất", changeAvatar:"Đổi ảnh đại diện", uploadPhoto:"Tải ảnh lên", generateAvatar:"Tạo avatar", chooseImage:"Chọn ảnh", generateBtn:"Tạo với màu", reset:"Đặt lại", close:"Đóng", applyBtn:"Áp dụng" },
+            en: { navHome:"HOME", navProducts:"PRODUCTS", navContact:"CONTACT", navTeam:"TEAM", pageTitle:"Gaming Products", pageDesc:"Premium Laptop Gaming | Powerful PC Gaming | Official Accessories", categoryTitle:"Category", brandTitle:"Brand", priceTitle:"Price Range", resetBtn:"Reset Filters", sortDefault:"Sort by", sortPriceAsc:"Price: Low to High", sortPriceDesc:"Price: High to Low", sortNameAsc:"Name A-Z", yourCart:"Your Cart", total:"Total:", checkoutBtn:"Checkout", footerText:"Trusted destination for Vietnamese gamers", catLaptop:"Gaming Laptop", catPC:"Gaming PC", catAccessory:"Gaming Accessories", addToCart:"Add to Cart", cartEmpty:"Cart is empty", loginRequired:"Please login!", ordersLabel:"ORDERS", pointsLabel:"POINTS", tierLabel:"TIER", orderHistory:"Order History", wishlist:"Wishlist", signOut:"Sign Out", changeAvatar:"Change Avatar", uploadPhoto:"Upload Photo", generateAvatar:"Generate", chooseImage:"Choose Image", generateBtn:"Generate", reset:"Reset", close:"Close", applyBtn:"Apply" }
+        };
+
+        let products = [];
+        let cart = [], currentUser = null, currentLang = localStorage.getItem('language') || 'vi';
+        let selectedColor = '#ff6b35';
+        let pendingAvatarAction = null;
+        let chatInterval = null;
+
+        // ========== LOAD USER FROM SESSION ==========
+        async function loadUserFromSession() {
+            const savedUser = sessionStorage.getItem('currentUser') || localStorage.getItem('currentUser');
+            if (savedUser) {
+                try {
+                    currentUser = JSON.parse(savedUser);
+                    const response = await fetch(`${API_BASE}/api/user/${currentUser.username}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.success) { 
+                            currentUser = data.user; 
+                            cart = currentUser.cart || []; 
+                            updateCartUI(); 
+                            updateDashboardUI(); 
+                        } else logout();
+                    } else logout();
+                } catch(e) { console.error(e); }
+            }
+        }
+
+        // ========== PRODUCT FUNCTIONS ==========
+        function loadProducts() {
+            const saved = localStorage.getItem('admin_products');
+            if (saved) {
+                products = JSON.parse(saved);
+                products = products.map(p => {
+                    if (!p.brand) {
+                        const name = p.name.toLowerCase();
+                        if (name.includes('asus')) p.brand = 'asus';
+                        else if (name.includes('acer')) p.brand = 'acer';
+                        else if (name.includes('msi')) p.brand = 'msi';
+                        else if (name.includes('lenovo')) p.brand = 'lenovo';
+                        else if (name.includes('gigabyte')) p.brand = 'gigabyte';
+                        else if (name.includes('logitech')) p.brand = 'logitech';
+                        else if (name.includes('hyperx')) p.brand = 'hyperx';
+                        else if (name.includes('fj')) p.brand = 'fpc';
+                        else p.brand = 'other';
+                    }
+                    return p;
+                });
+                localStorage.setItem('admin_products', JSON.stringify(products));
+            } else {
+                products = [
+                    { id: 1, name: "FJ Titan X9", brand: "fpc", category: "pc", specs: "Intel i9-14900K | RTX 4090 | 64GB", price: 65990000, image: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400", badge: "Flagship" },
+                    { id: 2, name: "ASUS ROG Strix G18", brand: "asus", category: "laptop", specs: "Intel i9-13980HX | RTX 4090 | 32GB", price: 69990000, image: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400", badge: "HOT" },
+                    { id: 3, name: "Acer Nitro 16", brand: "acer", category: "laptop", specs: "Intel i7-13700H | RTX 4060 | 16GB", price: 25990000, image: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400", badge: "New" },
+                    { id: 4, name: "MSI Katana 15", brand: "msi", category: "laptop", specs: "Intel i7-13620H | RTX 4070 | 16GB", price: 32990000, image: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400", badge: null },
+                    { id: 5, name: "Lenovo Legion Pro 7", brand: "lenovo", category: "laptop", specs: "Ryzen 9 7945HX | RTX 4080 | 32GB", price: 52990000, image: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400", badge: null }
+                ];
+                localStorage.setItem('admin_products', JSON.stringify(products));
+            }
+            filterProducts();
+        }
+
+        function switchLanguage(lang) {
+            currentLang = lang; localStorage.setItem('language',lang);
+            document.querySelectorAll('[data-key]').forEach(el=>{ const key=el.getAttribute('data-key'); if(translations[lang][key]){ if(el.tagName==='OPTION') el.textContent=translations[lang][key]; else el.textContent=translations[lang][key]; } });
+            const flag=document.getElementById('currentFlag'); const text=document.getElementById('currentLangText');
+            if(lang==='vi'){ flag.textContent='🇻🇳'; text.textContent='VI'; } else { flag.textContent='🇬🇧'; text.textContent='EN'; }
+            updateDashboardUI();
+            filterProducts();
+        }
+
+        function filterProducts() {
+            let filtered = [...products];
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase().trim() || '';
+            if (searchTerm) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchTerm));
+            const selectedCats = Array.from(document.querySelectorAll('.filter-category input[type="checkbox"]')).filter(cb=>cb.checked).map(cb=>cb.value);
+            if(selectedCats.length>0) filtered = filtered.filter(p=>selectedCats.includes(p.category));
+            const brandSection = document.querySelectorAll('.filter-section')[1];
+            const selectedBrands = Array.from(brandSection?.querySelectorAll('input:checked')||[]).map(cb=>cb.value);
+            if(selectedBrands.length>0) filtered = filtered.filter(p=>selectedBrands.includes(p.brand));
+            const minPrice = parseInt(document.getElementById('minPrice').value)||0;
+            const maxPrice = parseInt(document.getElementById('maxPrice').value)||Infinity;
+            filtered = filtered.filter(p=>p.price>=minPrice && p.price<=maxPrice);
+            const sort = document.getElementById('sortSelect').value;
+            if(sort==='price_asc') filtered.sort((a,b)=>a.price-b.price);
+            if(sort==='price_desc') filtered.sort((a,b)=>b.price-a.price);
+            if(sort==='name_asc') filtered.sort((a,b)=>a.name.localeCompare(b.name));
+            document.getElementById('productsCount').innerHTML = `Hiển thị ${filtered.length} sản phẩm`;
+            displayProducts(filtered);
+        }
+
+        function displayProducts(productsToShow) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = productsToShow.map(p => `
+                <div class="product-card" onclick="showProductDetail(${p.id})">
+                    <div style="position:relative;">${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}<img src="${p.image}" class="product-image" onerror="this.src='https://via.placeholder.com/400'"></div>
+                    <div class="product-info"><div class="product-category">${p.category==='laptop'?'💻 LAPTOP':p.category==='pc'?'🖥️ PC':'🎮 ACCESSORY'}</div>
+                    <div class="product-name">${p.name}</div><div class="product-specs">${p.specs ? p.specs.substring(0,60) : ''}${p.specs && p.specs.length>60?'...':''}</div>
+                    <div class="product-price">${p.price.toLocaleString('vi-VN')}đ${p.oldPrice ? `<span class="old-price">${p.oldPrice.toLocaleString('vi-VN')}đ</span>` : ''}</div>
+                    <button class="add-to-cart" onclick="event.stopPropagation(); addToCart(${p.id})">${translations[currentLang].addToCart}</button></div>
+                </div>
+            `).join('');
+        }
+
+        function showProductDetail(id) {
+            const p = products.find(p=>p.id===id);
+            if(!p) return;
+            document.getElementById('modalTitle').innerHTML = p.name;
+            document.getElementById('modalBody').innerHTML = `
+                <div class="modal-image"><img src="${p.image}" onerror="this.src='https://via.placeholder.com/400'"></div>
+                <div class="modal-info"><h3>📋 ${currentLang==='vi'?'CẤU HÌNH CHI TIẾT':'DETAILED SPECS'}</h3>
+                <ul class="spec-list"><li><span class="spec-icon"><i class="fas fa-tag"></i></span><span>${p.category==='laptop'?'💻 Laptop Gaming':p.category==='pc'?'🖥️ PC Gaming':'🎮 Phụ kiện'}</span></li>
+                <li><span class="spec-icon"><i class="fas fa-microchip"></i></span><span>${p.specs || 'Thông tin chi tiết'}</span></li>${p.oldPrice ? `<li><span class="spec-icon"><i class="fas fa-percent"></i></span><span>${currentLang==='vi'?'Tiết kiệm':'Save'}: ${(p.oldPrice-p.price).toLocaleString('vi-VN')}đ (${Math.round((p.oldPrice-p.price)/p.oldPrice*100)}%)</span></li>` : ''}</ul>
+                <div class="component-section"><div class="component-title"><i class="fas fa-info-circle"></i> ${currentLang==='vi'?'GIỚI THIỆU':'INTRODUCTION'}</div><p style="color:rgba(255,255,255,0.7);line-height:1.6;">${p.description || 'Sản phẩm chất lượng cao từ FJ COMPUTER'}</p></div>
+                <div class="modal-price">${p.price.toLocaleString('vi-VN')}đ</div>
+                <div class="modal-buttons"><button class="modal-buy-btn" onclick="addToCartAndClose(${p.id})"><i class="fas fa-cart-plus"></i> ${translations[currentLang].addToCart}</button>
+                <button class="modal-buy-btn" style="background:linear-gradient(135deg,#f7931e,#ff6b35);" onclick="buyNow(${p.id})"><i class="fas fa-bolt"></i> ${currentLang==='vi'?'Mua ngay':'Buy now'}</button></div></div>
+            `;
+            document.getElementById('productModal').classList.add('active');
+        }
+
+        function closeModal() { document.getElementById('productModal').classList.remove('active'); }
+        function addToCartAndClose(id) { addToCart(id); closeModal(); }
+        function buyNow(id) { addToCart(id); closeModal(); checkout(); }
+
+        function resetFilters() { document.querySelectorAll('.filter-category input').forEach(cb=>cb.checked=false); document.getElementById('minPrice').value=''; document.getElementById('maxPrice').value=''; document.getElementById('sortSelect').value='default'; filterProducts(); showToast(currentLang==='vi'?"Đã đặt lại bộ lọc!":"Filters reset!","success"); }
+
+        function addToCart(id) {
+            const savedUser = localStorage.getItem('currentUser');
+            if(!savedUser){ showToast(translations[currentLang].loginRequired,'error'); return; }
+            const product = products.find(p=>p.id===id);
+            const existing = cart.find(i=>i.id===id);
+            if(existing) existing.quantity++; else cart.push({...product, quantity:1});
+            updateCartUI(); saveCart(); showToast(`Đã thêm ${product.name} vào giỏ!`,"success");
+        }
+
+        function updateCartUI() {
+            const cartDiv = document.getElementById('cartItems'); const totalQty = cart.reduce((s,i)=>s+i.quantity,0);
+            document.getElementById('cartCount').innerText = totalQty;
+            if(cart.length===0){ cartDiv.innerHTML=`<p style="text-align:center;padding:2rem;">${translations[currentLang].cartEmpty}</p>`; document.getElementById('cartTotal').innerHTML=`${translations[currentLang].total} 0đ`; return; }
+            cartDiv.innerHTML = cart.map(item=>`<div style="display:flex;gap:1rem;padding:1rem;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:1rem;"><img src="${item.image}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;"><div style="flex:1;"><div style="font-weight:600;">${item.name}</div><div style="color:#ff6b35;">${(item.price*item.quantity).toLocaleString('vi-VN')}đ</div><div><button onclick="updateQty(${item.id},-1)">-</button> ${item.quantity} <button onclick="updateQty(${item.id},1)">+</button></div></div></div>`).join('');
+            const total = cart.reduce((s,i)=>s+(i.price*i.quantity),0);
+            document.getElementById('cartTotal').innerHTML = `${translations[currentLang].total} ${total.toLocaleString('vi-VN')}đ`;
+        }
+
+        function updateQty(id,delta){ const idx=cart.findIndex(i=>i.id===id); if(idx!==-1){ cart[idx].quantity+=delta; if(cart[idx].quantity<=0) cart.splice(idx,1); updateCartUI(); saveCart(); } }
+        function saveCart(){ if(currentUser){ currentUser.cart=cart; localStorage.setItem('currentUser',JSON.stringify(currentUser)); } }
+        function checkout(){ 
+            const savedUser = localStorage.getItem('currentUser');
+            if(!savedUser){ showToast(translations[currentLang].loginRequired,'error'); return; }
+            if(cart.length===0){ showToast(translations[currentLang].cartEmpty,'error'); return; }
+            localStorage.setItem('checkoutCart',JSON.stringify(cart)); window.location.href='thanhtoan.html';
+        }
+        function toggleCart(){ document.getElementById('cartSidebar').classList.toggle('open'); }
+        function toggleDashboard(){ document.getElementById('userDashboard').classList.toggle('active'); }
+        function showToast(msg,type){ const t=document.createElement('div'); t.className='toast'; t.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':'fa-exclamation-circle'}" style="margin-right:10px;"></i>${msg}`; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+
+        // ========== DASHBOARD UI FUNCTIONS ==========
+        function updateDashboardUI() {
+            const dashboardName = document.getElementById('dashboardName');
+            const dashboardEmail = document.getElementById('dashboardEmail');
+            const memberTier = document.getElementById('memberTier');
+            const orderCount = document.getElementById('orderCount');
+            const pointsCount = document.getElementById('pointsCount');
+            const tierLevel = document.getElementById('tierLevel');
+            const loginMenuItem = document.getElementById('loginMenuItem');
+            const logoutMenuItem = document.getElementById('logoutMenuItem');
+            const avatarText = document.getElementById('avatarText');
+            const dashboardAvatarSpan = document.getElementById('dashboardAvatarText');
+            
+            if (currentUser) {
+                dashboardName.textContent = currentUser.fullname || currentUser.username;
+                dashboardEmail.textContent = currentUser.email;
+                memberTier.innerHTML = currentLang === 'vi' ? "⭐ Thành viên cao cấp" : "⭐ Premium Member";
+                orderCount.textContent = currentUser.orders?.length || 0;
+                const points = currentUser.loyaltyPoints || 0;
+                pointsCount.textContent = points;
+                let tier = 'Bronze';
+                if (points >= 1000) tier = 'Diamond';
+                else if (points >= 500) tier = 'Platinum';
+                else if (points >= 100) tier = 'Gold';
+                else if (points >= 50) tier = 'Silver';
+                tierLevel.textContent = tier;
+                loginMenuItem.style.display = 'none';
+                logoutMenuItem.style.display = 'flex';
+                
+                if (currentUser.avatar) {
+                    avatarText.innerHTML = `<img src="${currentUser.avatar}?t=${Date.now()}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+                    dashboardAvatarSpan.innerHTML = `<img src="${currentUser.avatar}?t=${Date.now()}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+                } else {
+                    const letter = currentUser.username.charAt(0).toUpperCase();
+                    avatarText.innerHTML = letter;
+                    dashboardAvatarSpan.innerHTML = letter;
+                }
+            } else {
+                dashboardName.textContent = currentLang === 'vi' ? "Khách" : "Guest";
+                dashboardEmail.textContent = currentLang === 'vi' ? "Chưa đăng nhập" : "Not signed in";
+                memberTier.innerHTML = currentLang === 'vi' ? "👤 Tài khoản khách" : "👤 Guest Account";
+                orderCount.textContent = '0';
+                pointsCount.textContent = '0';
+                tierLevel.textContent = 'Bronze';
+                loginMenuItem.style.display = 'flex';
+                logoutMenuItem.style.display = 'none';
+                avatarText.innerHTML = '👤';
+                dashboardAvatarSpan.innerHTML = '👤';
+            }
+        }
+
+        function logout() { 
+            currentUser = null; 
+            cart = []; 
+            updateCartUI(); 
+            updateDashboardUI(); 
+            localStorage.removeItem('currentUser'); 
+            sessionStorage.removeItem('currentUser');
+            showToast(currentLang === 'vi' ? 'Đã đăng xuất!' : 'Logged out!', 'success'); 
+            document.getElementById('userDashboard').classList.remove('active'); 
+        }
+
+        function viewOrders() {
+            if (!currentUser) { showToast(translations[currentLang].loginRequired, 'error'); return; }
+            window.location.href = 'lichsudonhang.html';
+        }
+
+        function viewWishlist() {
+            if (!currentUser) { showToast(translations[currentLang].loginRequired, 'error'); return; }
+            window.location.href = 'yeuthich.html';
+        }
+
+        function changePassword() {
+            if (!currentUser) { showToast(currentLang === 'vi' ? 'Vui lòng đăng nhập!' : 'Please login!', 'error'); return; }
+            window.location.href = 'doimatkhau.html';
+        }
+
+        // ========== AVATAR FUNCTIONS ==========
+        function openAvatarModal() { 
+            if (!currentUser) { showToast(translations[currentLang].loginRequired, 'error'); return; } 
+            const preview = document.getElementById('previewText');
+            if (currentUser.avatar) {
+                preview.innerHTML = `<img src="${currentUser.avatar}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover;">`;
+                preview.style.background = 'transparent';
+            } else {
+                const letter = currentUser.username.charAt(0).toUpperCase();
+                preview.innerHTML = letter;
+                preview.style.background = 'linear-gradient(135deg, #ff6b35, #f7931e)';
+            }
+            pendingAvatarAction = null;
+            document.getElementById('avatarModal').classList.add('active'); 
+        }
+        
+        function closeAvatarModal() { 
+            document.getElementById('avatarModal').classList.remove('active'); 
+            document.getElementById('uploadSection').style.display = 'none'; 
+            document.getElementById('colorSection').style.display = 'none'; 
+        }
+        
+        function showUploadOption() { 
+            document.getElementById('uploadSection').style.display = 'block'; 
+            document.getElementById('colorSection').style.display = 'none'; 
+            pendingAvatarAction = 'upload';
+        }
+        
+        function showColorOption() { 
+            document.getElementById('uploadSection').style.display = 'none'; 
+            document.getElementById('colorSection').style.display = 'block'; 
+            pendingAvatarAction = 'generate';
+        }
+        
+        function selectColor(color) { 
+            selectedColor = color; 
+            document.querySelectorAll('.color-option').forEach(opt => { 
+                opt.classList.remove('selected'); 
+                if (opt.style.background === color) opt.classList.add('selected'); 
+            });
+            const preview = document.getElementById('previewText');
+            const letter = currentUser ? currentUser.username.charAt(0).toUpperCase() : 'U';
+            preview.innerHTML = letter;
+            preview.style.background = color;
+            if (pendingAvatarAction !== 'generate') { pendingAvatarAction = 'generate'; }
+        }
+        
+        async function applyAvatar() {
+            if (!currentUser) return;
+            
+            if (pendingAvatarAction === 'upload') {
+                const fileInput = document.getElementById('avatarFileInput');
+                const file = fileInput.files[0];
+                if (!file) { showToast('Vui lòng chọn file ảnh!', 'error'); return; }
+                if (file.size > 5*1024*1024) { showToast('File quá lớn! Tối đa 5MB.', 'error'); return; }
+                
+                const formData = new FormData();
+                formData.append('avatar', file);
+                formData.append('username', currentUser.username);
+                showToast('Đang upload...', 'info');
+                
+                try {
+                    const res = await fetch('/api/upload-avatar', { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (data.success) {
+                        currentUser.avatar = data.avatar;
+                        if (localStorage.getItem('currentUser')) localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        if (sessionStorage.getItem('currentUser')) sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        updateDashboardUI();
+                        showToast('Cập nhật avatar thành công!', 'success');
+                        closeAvatarModal();
+                    } else showToast(data.message || 'Upload thất bại!', 'error');
+                } catch(e) { showToast('Lỗi kết nối server!', 'error'); }
+                
+            } else if (pendingAvatarAction === 'generate') {
+                const letter = currentUser.username.charAt(0).toUpperCase();
+                showToast('Đang tạo avatar...', 'info');
+                try {
+                    const res = await fetch('/api/generate-avatar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: currentUser.username, color: selectedColor, letter: letter })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        currentUser.avatar = data.avatar;
+                        if (localStorage.getItem('currentUser')) localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        if (sessionStorage.getItem('currentUser')) sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        updateDashboardUI();
+                        showToast('Tạo avatar thành công!', 'success');
+                        closeAvatarModal();
+                    } else showToast(data.message || 'Tạo thất bại!', 'error');
+                } catch(e) { showToast('Lỗi kết nối server!', 'error'); }
+            } else {
+                showToast('Vui lòng chọn upload hoặc tạo avatar trước!', 'error');
+            }
+        }
+        
+        async function resetAvatar() {
+            if (!currentUser) return;
+            showToast('Đang reset...', 'info');
+            try {
+                const res = await fetch(`/api/delete-avatar/${currentUser.username}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.success) {
+                    delete currentUser.avatar;
+                    if (localStorage.getItem('currentUser')) localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    if (sessionStorage.getItem('currentUser')) sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    updateDashboardUI();
+                    showToast('Đã reset avatar!', 'success');
+                    closeAvatarModal();
+                } else showToast(data.message || 'Reset thất bại!', 'error');
+            } catch(e) { showToast('Lỗi kết nối server!', 'error'); }
+        }
+
+        // ========== CHAT FUNCTIONS ==========
+        function toggleChat() {
+            const chatBox = document.getElementById('chatBox');
+            chatBox.classList.toggle('open');
+            if (chatBox.classList.contains('open') && currentUser) {
+                loadChatMessages();
+                if (!chatInterval) {
+                    chatInterval = setInterval(loadChatMessages, 5000);
+                }
+            } else if (!chatBox.classList.contains('open')) {
+                if (chatInterval) {
+                    clearInterval(chatInterval);
+                    chatInterval = null;
+                }
+            }
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatMessageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            if (!currentUser) {
+                showToast('Vui lòng đăng nhập để chat với nhân viên!', 'error');
+                openAuthModal();
+                return;
+            }
+            const messagesArea = document.getElementById('chatMessagesArea');
+            const tempMsg = document.createElement('div');
+            tempMsg.className = 'chat-message user';
+            tempMsg.innerHTML = `${escapeHtml(message)}<div class="msg-time">Đang gửi...</div>`;
+            messagesArea.appendChild(tempMsg);
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+            input.value = '';
+            try {
+                const response = await fetch('/api/chat/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUser.username, senderName: currentUser.fullname || currentUser.username, message: message, to: 'staff' })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    tempMsg.remove();
+                    await loadChatMessages();
+                } else {
+                    tempMsg.innerHTML = `${escapeHtml(message)}<div class="msg-time">Gửi thất bại!</div>`;
+                    setTimeout(() => tempMsg.remove(), 2000);
+                    showToast('Gửi tin nhắn thất bại!', 'error');
+                }
+            } catch (error) {
+                console.error('Lỗi gửi tin nhắn:', error);
+                tempMsg.innerHTML = `${escapeHtml(message)}<div class="msg-time">Lỗi kết nối!</div>`;
+                setTimeout(() => tempMsg.remove(), 2000);
+                showToast('Lỗi kết nối server!', 'error');
+            }
+        }
+
+        async function loadChatMessages() {
+            if (!currentUser) return;
+            try {
+                const response = await fetch(`/api/chat/messages/${currentUser.username}`);
+                const data = await response.json();
+                if (data.success) {
+                    const messagesArea = document.getElementById('chatMessagesArea');
+                    const currentMessages = data.messages || [];
+                    if (currentMessages.length === 0) {
+                        messagesArea.innerHTML = `<div class="chat-message staff">Xin chào! Tôi là nhân viên tư vấn của FJ COMPUTER. Có thể giúp gì cho bạn hôm nay? 😊<div class="msg-time">Vừa xong</div></div>`;
+                    } else {
+                        messagesArea.innerHTML = currentMessages.map(msg => `<div class="chat-message ${msg.to === 'staff' ? 'user' : 'staff'}">${escapeHtml(msg.message)}<div class="msg-time">${formatTime(msg.timestamp)}</div></div>`).join('');
+                    }
+                    messagesArea.scrollTop = messagesArea.scrollHeight;
+                }
+            } catch (error) { console.error('Lỗi tải tin nhắn:', error); }
+        }
+
+        async function updateUnreadBadge() {
+            if (!currentUser) return;
+            try {
+                const response = await fetch('/api/chat/unread');
+                const data = await response.json();
+                if (data.success) {
+                    const unreadCount = data.unread.filter(u => u.username === currentUser.username).length;
+                    const badge = document.getElementById('chatBadge');
+                    if (badge) {
+                        if (unreadCount > 0) { badge.textContent = unreadCount > 99 ? '99+' : unreadCount; badge.style.display = 'flex'; }
+                        else { badge.style.display = 'none'; }
+                    }
+                }
+            } catch (error) { console.error('Lỗi cập nhật badge:', error); }
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return 'Vừa xong';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            if (diff < 60000) return 'Vừa xong';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)} phút trước`;
+            return date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function initChat() {
+            if (currentUser) {
+                loadChatMessages();
+                setInterval(updateUnreadBadge, 10000);
+            }
+        }
+
+        // ========== INIT ==========
+        async function init() {
+            loadProducts();
+            await loadUserFromSession();
+            switchLanguage(currentLang);
+            initChat();
+            
+            document.addEventListener('click', (e) => { 
+                if (!e.target.closest('.avatar-btn') && !e.target.closest('.user-dashboard')) {
+                    document.getElementById('userDashboard').classList.remove('active'); 
+                }
+            });
+        }
+        
+        init();
+    </script>
+</body>
+</html>

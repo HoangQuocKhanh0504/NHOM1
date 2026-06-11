@@ -1,0 +1,33 @@
+[
+  {
+    "id": 1781163635664,
+    "username": "admin",
+    "email": "admin@fjcomputer.com",
+    "fullname": "Administrator",
+    "phone": "",
+    "password": "$2a$10$ijXf3bQ1Bq2cLDNhum0C7emyfMHYApe7N3hlQIYF48OktZKwfRbG2",
+    "role": "admin",
+    "cart": [],
+    "orders": [],
+    "favorites": [],
+    "loyaltyPoints": 0,
+    "avatar": null,
+    "emailVerified": true,
+    "createdAt": "2026-06-11T07:40:35.664Z"
+  },
+  {
+    "id": 1781163635797,
+    "username": "user1",
+    "email": "user1@example.com",
+    "fullname": "Nguyễn Văn A",
+    "phone": "0909123456",
+    "password": "$2a$10$zb2XZjs/Djsj4JXYZoFk2e2UbBOkTaLeBdX9eXuK9gqDJONXXzePy",
+    "role": "user",
+    "cart": [],
+    "orders": [],
+    "favorites": [],
+    "loyaltyPoints": 0,
+    "avatar": null,
+    "createdAt": "2026-06-11T07:40:35.797Z"
+  }
+]

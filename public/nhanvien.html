@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhân Viên | FJ COMPUTER - Tư vấn khách hàng</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Space Grotesk', sans-serif; background: #0a0a0f; color: #fff; overflow-x: hidden; }
+        
+        /* Login Form */
+        .login-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #0a0a0f, #000000); z-index: 2000; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .login-box { background: rgba(10,15,26,0.95); backdrop-filter: blur(20px); border-radius: 32px; padding: 2.5rem; width: 90%; max-width: 400px; border: 1px solid rgba(255,107,35,0.3); text-align: center; }
+        .login-box h2 { color: #ff6b35; margin-bottom: 1.5rem; }
+        .login-box input { width: 100%; padding: 1rem; margin-bottom: 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; color: white; font-size: 1rem; }
+        .login-box input:focus { outline: none; border-color: #ff6b35; }
+        .login-box button { width: 100%; padding: 1rem; background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; border-radius: 30px; color: white; font-weight: 600; cursor: pointer; }
+        .error-msg { color: #ff4444; margin-top: 1rem; font-size: 0.8rem; display: none; }
+        
+        /* Main App */
+        .app-container { display: none; height: 100vh; flex-direction: column; }
+        .navbar { background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); padding: 0.8rem 2rem; border-bottom: 1px solid rgba(255,107,35,0.3); }
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 800; background: linear-gradient(135deg, #ff6b35, #f7931e); -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration: none; }
+        .staff-info { display: flex; align-items: center; gap: 15px; }
+        .staff-avatar { width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, #ff6b35, #f7931e); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; cursor: pointer; }
+        .logout-btn { background: rgba(255,107,53,0.2); border: 1px solid #ff6b35; padding: 0.5rem 1rem; border-radius: 30px; color: #ff6b35; cursor: pointer; transition: 0.3s; }
+        .logout-btn:hover { background: #ff6b35; color: white; }
+        
+        /* Main Layout */
+        .main-layout { display: flex; flex: 1; overflow: hidden; }
+        .sidebar { width: 320px; background: rgba(255,255,255,0.03); border-right: 1px solid rgba(255,107,35,0.2); display: flex; flex-direction: column; }
+        .sidebar-header { padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h3 { color: #ff6b35; display: flex; align-items: center; gap: 8px; }
+        .customer-list { flex: 1; overflow-y: auto; }
+        .customer-item { padding: 1rem; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: 0.3s; border-bottom: 1px solid rgba(255,255,255,0.05); position: relative; }
+        .customer-item:hover { background: rgba(255,107,53,0.1); }
+        .customer-item.active { background: rgba(255,107,53,0.2); border-left: 3px solid #ff6b35; }
+        .customer-avatar { width: 45px; height: 45px; border-radius: 50%; background: linear-gradient(135deg, #ff6b35, #f7931e); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+        .customer-info { flex: 1; }
+        .customer-name { font-weight: 600; margin-bottom: 4px; }
+        .customer-last-msg { font-size: 0.7rem; color: rgba(255,255,255,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .unread-badge { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: #ff4444; color: white; font-size: 10px; padding: 2px 6px; border-radius: 20px; min-width: 20px; text-align: center; }
+        
+        /* Context Menu */
+        .context-menu { position: fixed; background: #1a1a2e; border: 1px solid #ff6b35; border-radius: 12px; overflow: hidden; z-index: 3000; box-shadow: 0 5px 20px rgba(0,0,0,0.5); min-width: 180px; }
+        .context-menu-item { padding: 10px 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: 0.2s; color: rgba(255,255,255,0.8); font-size: 14px; }
+        .context-menu-item:hover { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .context-menu-item.delete:hover { color: #ff4444; }
+        .context-menu-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 5px 0; }
+        
+        /* Chat Area */
+        .chat-area { flex: 1; display: flex; flex-direction: column; background: rgba(0,0,0,0.2); }
+        .chat-header { padding: 1rem; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,107,35,0.2); display: flex; justify-content: space-between; align-items: center; }
+        .chat-header h3 { color: #ff6b35; }
+        .chat-status { font-size: 0.7rem; color: #00ff88; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+        .message { max-width: 70%; padding: 0.8rem 1rem; border-radius: 20px; position: relative; }
+        .message.received { background: rgba(255,255,255,0.05); align-self: flex-start; border-bottom-left-radius: 5px; }
+        .message.sent { background: linear-gradient(135deg, #ff6b35, #f7931e); align-self: flex-end; border-bottom-right-radius: 5px; }
+        .message-text { word-wrap: break-word; }
+        .message-time { font-size: 0.6rem; color: rgba(255,255,255,0.5); margin-top: 5px; }
+        .chat-input-area { padding: 1rem; background: rgba(255,255,255,0.03); border-top: 1px solid rgba(255,107,35,0.2); display: flex; gap: 1rem; }
+        .chat-input { flex: 1; padding: 0.8rem; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,107,35,0.3); border-radius: 30px; color: white; outline: none; }
+        .chat-input:focus { border-color: #ff6b35; }
+        .send-btn { width: 45px; height: 45px; background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; border-radius: 50%; color: white; cursor: pointer; transition: 0.3s; }
+        .send-btn:hover { transform: scale(1.05); }
+        
+        /* Customer Card */
+        .customer-card { width: 320px; background: rgba(255,255,255,0.03); border-left: 1px solid rgba(255,107,35,0.2); display: flex; flex-direction: column; overflow-y: auto; }
+        .card-header { padding: 1rem; background: linear-gradient(135deg, rgba(255,107,53,0.1), rgba(247,147,30,0.05)); text-align: center; border-bottom: 1px solid rgba(255,107,35,0.2); }
+        .card-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #ff6b35, #f7931e); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700; margin: 0 auto 0.5rem; }
+        .card-name { font-size: 1.2rem; font-weight: 700; }
+        .card-email { font-size: 0.7rem; color: rgba(255,255,255,0.5); }
+        .card-phone { font-size: 0.7rem; color: rgba(255,255,255,0.5); margin-top: 0.3rem; }
+        .card-points { display: inline-block; background: rgba(255,107,53,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; color: #ff6b35; margin-top: 0.5rem; }
+        
+        .card-section { padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .card-section h4 { color: #ff6b35; margin-bottom: 0.8rem; font-size: 0.9rem; }
+        .order-item { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 0.8rem; margin-bottom: 0.8rem; border-left: 3px solid #ff6b35; }
+        .order-id { font-weight: 600; font-size: 0.75rem; }
+        .order-date { font-size: 0.65rem; color: rgba(255,255,255,0.4); }
+        .order-total { font-size: 0.8rem; color: #ff6b35; margin-top: 0.3rem; }
+        .order-status { font-size: 0.65rem; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-top: 0.3rem; }
+        .status-pending { background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .status-confirmed { background: rgba(0,212,255,0.2); color: #00d4ff; }
+        .status-shipped { background: rgba(0,212,255,0.2); color: #00d4ff; }
+        .status-delivered { background: rgba(0,255,136,0.2); color: #00ff88; }
+        .status-cancelled { background: rgba(255,68,68,0.2); color: #ff4444; }
+        .status-btn { padding: 0.2rem 0.5rem; border-radius: 15px; font-size: 0.6rem; cursor: pointer; border: none; margin-right: 0.3rem; margin-top: 0.3rem; }
+        .btn-confirm { background: rgba(0,212,255,0.2); color: #00d4ff; }
+        .btn-ship { background: rgba(0,212,255,0.2); color: #00d4ff; }
+        .btn-deliver { background: rgba(0,255,136,0.2); color: #00ff88; }
+        .btn-cancel { background: rgba(255,68,68,0.2); color: #ff4444; }
+        
+        .toast { position: fixed; bottom: 30px; right: 30px; background: #1a1a2e; border-left: 4px solid #ff6b35; padding: 0.8rem 1.2rem; border-radius: 12px; z-index: 2000; color: white; animation: slideIn 0.3s; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <!-- Login Form -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <h2><i class="fas fa-headset"></i> Nhân Viên Support</h2>
+            <input type="text" id="staffUsername" placeholder="Tên đăng nhập">
+            <input type="password" id="staffPassword" placeholder="Mật khẩu">
+            <button onclick="staffLogin()">Đăng nhập</button>
+            <div class="error-msg" id="loginError"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="#" class="logo"><i class="fas fa-microchip"></i> FJ COMPUTER - NHÂN VIÊN</a>
+                <div class="staff-info">
+                    <div class="staff-avatar" id="staffAvatar">👤</div>
+                    <span id="staffName"></span>
+                    <button class="logout-btn" onclick="staffLogout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="main-layout">
+            <!-- Sidebar danh sách khách hàng -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-users"></i> Khách hàng</h3>
+                </div>
+                <div class="customer-list" id="customerList"></div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-area">
+                <div class="chat-header">
+                    <div>
+                        <h3 id="chatCustomerName">Chọn khách hàng để tư vấn</h3>
+                        <span class="chat-status">⚡ Online</span>
+                    </div>
+                    <button class="send-btn" style="width:auto; padding:0.5rem 1rem; border-radius:30px; background:rgba(255,107,53,0.2);" onclick="suggestProduct()"><i class="fas fa-box"></i> Gợi ý sản phẩm</button>
+                </div>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Nhập tin nhắn tư vấn..." disabled>
+                    <button class="send-btn" onclick="sendMessage()" id="sendBtn" disabled><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+
+            <!-- Customer Card -->
+            <div class="customer-card" id="customerCard">
+                <div class="card-header">
+                    <div class="card-avatar" id="cardAvatar">👤</div>
+                    <div class="card-name" id="cardName">---</div>
+                    <div class="card-email" id="cardEmail">---</div>
+                    <div class="card-phone" id="cardPhone">---</div>
+                    <div class="card-points" id="cardPoints">0 điểm</div>
+                </div>
+                <div class="card-section">
+                    <h4><i class="fas fa-shopping-cart"></i> Đơn hàng gần đây</h4>
+                    <div id="recentOrders"></div>
+                </div>
+                <div class="card-section">
+                    <h4><i class="fas fa-history"></i> Lịch sử đơn hàng</h4>
+                    <div id="orderHistory"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" style="display: none;"></div>
+
+    <script>
+        let currentStaff = null;
+        let currentCustomer = null;
+        let customers = [];
+        let allMessages = [];
+        let pollingInterval = null;
+        let currentContextCustomer = null;
+        let contextMenu = null;
+        let titleBlinkInterval = null;
+        let originalTitle = document.title;
+        let isBlinking = false;
+
+        // ========== TITLE BLINK ==========
+        function startTitleBlink(customerName) {
+            if (isBlinking) return;
+            isBlinking = true;
+            let count = 0;
+            titleBlinkInterval = setInterval(() => {
+                if (count % 2 === 0) {
+                    document.title = `🔔 ${customerName} đã nhắn tin! 🔔`;
+                } else {
+                    document.title = originalTitle;
+                }
+                count++;
+                if (count > 10) {
+                    stopTitleBlink();
+                }
+            }, 800);
+        }
+
+        function stopTitleBlink() {
+            if (titleBlinkInterval) {
+                clearInterval(titleBlinkInterval);
+                titleBlinkInterval = null;
+            }
+            document.title = originalTitle;
+            isBlinking = false;
+        }
+
+        // ========== LOGIN ==========
+        async function staffLogin() {
+            const username = document.getElementById('staffUsername').value.trim();
+            const password = document.getElementById('staffPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            if (!username || !password) {
+                errorDiv.textContent = 'Vui lòng điền đầy đủ thông tin!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/staff/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    currentStaff = data.staff;
+                    localStorage.setItem('staffUser', JSON.stringify(currentStaff));
+                    document.getElementById('loginContainer').style.display = 'none';
+                    document.getElementById('appContainer').style.display = 'flex';
+                    document.getElementById('staffName').innerHTML = currentStaff.fullname || currentStaff.username;
+                    document.getElementById('staffAvatar').innerHTML = currentStaff.username.charAt(0).toUpperCase();
+                    await loadData();
+                    startPolling();
+                } else {
+                    errorDiv.textContent = data.message || 'Sai tên đăng nhập hoặc mật khẩu!';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (e) {
+                errorDiv.textContent = 'Lỗi kết nối server!';
+                errorDiv.style.display = 'block';
+            }
+        }
+        
+        function staffLogout() {
+            localStorage.removeItem('staffUser');
+            currentStaff = null;
+            if (pollingInterval) clearInterval(pollingInterval);
+            document.getElementById('loginContainer').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('staffUsername').value = '';
+            document.getElementById('staffPassword').value = '';
+        }
+        
+        // ========== LOAD DATA ==========
+        async function loadData() {
+            try {
+                // Load danh sách khách hàng
+                const customersRes = await fetch('/api/staff/customers');
+                const customersData = await customersRes.json();
+                customers = customersData.customers || [];
+                
+                // Load tin nhắn
+                const chatRes = await fetch('/api/chat/all');
+                const chatData = await chatRes.json();
+                allMessages = chatData.messages || [];
+                
+                renderCustomerList();
+            } catch (e) {
+                console.error('Lỗi load data:', e);
+                showToast('Lỗi tải dữ liệu!', 'error');
+            }
+        }
+        
+        // ========== RENDER CUSTOMER LIST ==========
+        function renderCustomerList() {
+            const container = document.getElementById('customerList');
+            if (!customers.length) {
+                container.innerHTML = '<div style="padding:1rem; text-align:center;">Chưa có khách hàng</div>';
+                return;
+            }
+            
+            // Đếm tin nhắn chưa đọc
+            const unreadCounts = {};
+            allMessages.forEach(msg => {
+                if (!msg.isRead && msg.to === 'staff') {
+                    unreadCounts[msg.username] = (unreadCounts[msg.username] || 0) + 1;
+                }
+            });
+            
+            // Lấy tin nhắn cuối
+            const lastMessages = {};
+            allMessages.slice().reverse().forEach(msg => {
+                if (!lastMessages[msg.username]) lastMessages[msg.username] = msg.message;
+            });
+            
+            container.innerHTML = customers.map(c => `
+                <div class="customer-item" onclick="selectCustomer('${c.username}')" data-customer="${c.username}" oncontextmenu="showContextMenu(event, '${c.username}')">
+                    <div class="customer-avatar">${c.username.charAt(0).toUpperCase()}</div>
+                    <div class="customer-info">
+                        <div class="customer-name">${escapeHtml(c.fullname || c.username)}</div>
+                        <div class="customer-last-msg">${escapeHtml((lastMessages[c.username] || 'Chưa có tin nhắn').substring(0, 40))}</div>
+                    </div>
+                    ${unreadCounts[c.username] ? `<div class="unread-badge">${unreadCounts[c.username]}</div>` : ''}
+                </div>
+            `).join('');
+        }
+        
+        // ========== CONTEXT MENU ==========
+        function showContextMenu(event, username) {
+            event.preventDefault();
+            currentContextCustomer = username;
+            
+            // Xóa menu cũ nếu có
+            if (contextMenu) contextMenu.remove();
+            
+            // Tạo menu mới
+            contextMenu = document.createElement('div');
+            contextMenu.className = 'context-menu';
+            contextMenu.style.left = event.pageX + 'px';
+            contextMenu.style.top = event.pageY + 'px';
+            contextMenu.innerHTML = `
+                <div class="context-menu-item" onclick="clearChatHistory()">
+                    <i class="fas fa-trash-alt"></i> Xóa lịch sử chat
+                </div>
+                <div class="context-menu-divider"></div>
+                <div class="context-menu-item" onclick="markAllAsRead()">
+                    <i class="fas fa-check-double"></i> Đánh dấu đã đọc
+                </div>
+                <div class="context-menu-item" onclick="viewCustomerInfo()">
+                    <i class="fas fa-info-circle"></i> Xem thông tin
+                </div>
+            `;
+            document.body.appendChild(contextMenu);
+            
+            // Đóng menu khi click ra ngoài
+            setTimeout(() => {
+                document.addEventListener('click', closeContextMenu);
+            }, 100);
+        }
+        
+        function closeContextMenu() {
+            if (contextMenu) {
+                contextMenu.remove();
+                contextMenu = null;
+            }
+            document.removeEventListener('click', closeContextMenu);
+        }
+        
+        async function clearChatHistory() {
+            if (!currentContextCustomer) return;
+            if (confirm(`Bạn có chắc muốn xóa toàn bộ lịch sử chat với khách hàng này?`)) {
+                try {
+                    const res = await fetch(`/api/chat/clear/${currentContextCustomer}`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        // Xóa tin nhắn trong mảng allMessages
+                        allMessages = allMessages.filter(m => m.username !== currentContextCustomer);
+                        renderCustomerList();
+                        if (currentCustomer && currentCustomer.username === currentContextCustomer) {
+                            document.getElementById('chatMessages').innerHTML = '<div style="text-align:center; padding:2rem; color:rgba(255,255,255,0.4);"><i class="fas fa-comment-dots" style="font-size:48px; margin-bottom:1rem; display:block;"></i>Đã xóa lịch sử chat</div>';
+                        }
+                        showToast('Đã xóa lịch sử chat!', 'success');
+                    }
+                } catch (e) {
+                    showToast('Lỗi xóa chat!', 'error');
+                }
+            }
+            closeContextMenu();
+        }
+        
+        async function markAllAsRead() {
+            if (!currentContextCustomer) return;
+            const unreadMsgs = allMessages.filter(m => m.username === currentContextCustomer && !m.isRead && m.to === 'staff');
+            for (let msg of unreadMsgs) {
+                await fetch(`/api/chat/read/${msg.id}`, { method: 'POST' });
+                msg.isRead = true;
+            }
+            renderCustomerList();
+            showToast('Đã đánh dấu tất cả tin nhắn là đã đọc!', 'success');
+            closeContextMenu();
+        }
+        
+        function viewCustomerInfo() {
+            if (!currentContextCustomer) return;
+            const customer = customers.find(c => c.username === currentContextCustomer);
+            if (customer) {
+                alert(`Thông tin khách hàng:\n\nTên: ${customer.fullname || customer.username}\nEmail: ${customer.email}\nSĐT: ${customer.phone || 'Chưa cập nhật'}\nĐiểm: ${customer.loyaltyPoints || 0}`);
+            }
+            closeContextMenu();
+        }
+        
+        // ========== SELECT CUSTOMER ==========
+        async function selectCustomer(username) {
+            currentCustomer = customers.find(c => c.username === username);
+            if (!currentCustomer) return;
+            
+            document.querySelectorAll('.customer-item').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.customer-item[data-customer="${username}"]`)?.classList.add('active');
+            
+            document.getElementById('chatCustomerName').innerHTML = currentCustomer.fullname || currentCustomer.username;
+            document.getElementById('chatInput').disabled = false;
+            document.getElementById('sendBtn').disabled = false;
+            
+            await renderCustomerCard();
+            await renderChatMessages();
+            
+            // Đánh dấu đã đọc
+            const unreadMsgs = allMessages.filter(m => m.username === username && !m.isRead && m.to === 'staff');
+            for (let msg of unreadMsgs) {
+                await fetch(`/api/chat/read/${msg.id}`, { method: 'POST' });
+                msg.isRead = true;
+            }
+            renderCustomerList();
+        }
+        
+        // ========== RENDER CUSTOMER CARD ==========
+        async function renderCustomerCard() {
+            if (!currentCustomer) return;
+            
+            document.getElementById('cardName').innerHTML = currentCustomer.fullname || currentCustomer.username;
+            document.getElementById('cardEmail').innerHTML = currentCustomer.email || '---';
+            document.getElementById('cardPhone').innerHTML = currentCustomer.phone || 'Chưa cập nhật';
+            document.getElementById('cardPoints').innerHTML = `${currentCustomer.loyaltyPoints || 0} điểm`;
+            document.getElementById('cardAvatar').innerHTML = currentCustomer.username.charAt(0).toUpperCase();
+            
+            // Lấy đơn hàng
+            const ordersRes = await fetch(`/api/staff/orders/${currentCustomer.username}`);
+            const ordersData = await ordersRes.json();
+            const orders = ordersData.orders || [];
+            
+            const recentOrders = orders.slice(0, 3);
+            const orderHistory = orders;
+            
+            document.getElementById('recentOrders').innerHTML = recentOrders.length ? recentOrders.map(order => renderOrderItem(order)).join('') : '<div style="color:rgba(255,255,255,0.4); font-size:0.7rem;">Chưa có đơn hàng</div>';
+            document.getElementById('orderHistory').innerHTML = orderHistory.length ? orderHistory.map(order => renderOrderItem(order)).join('') : '<div style="color:rgba(255,255,255,0.4); font-size:0.7rem;">Chưa có đơn hàng</div>';
+        }
+        
+        function renderOrderItem(order) {
+            const statusMap = { 'pending': 'Chờ xử lý', 'confirmed': 'Đã xác nhận', 'shipped': 'Đang giao', 'delivered': 'Đã giao', 'cancelled': 'Đã hủy' };
+            const statusClass = `status-${order.status}`;
+            return `
+                <div class="order-item">
+                    <div class="order-id">📦 #${order.id}</div>
+                    <div class="order-date">📅 ${new Date(order.createdAt).toLocaleDateString('vi-VN')}</div>
+                    <div class="order-total">💰 ${order.total?.toLocaleString('vi-VN') || 0}đ</div>
+                    <div class="order-status ${statusClass}">${statusMap[order.status] || order.status}</div>
+                    <div>
+                        ${order.status === 'pending' ? `<button class="status-btn btn-confirm" onclick="updateOrderStatus('${order.id}', 'confirmed')">✅ Xác nhận</button>` : ''}
+                        ${order.status === 'confirmed' ? `<button class="status-btn btn-ship" onclick="updateOrderStatus('${order.id}', 'shipped')">📦 Giao hàng</button>` : ''}
+                        ${order.status === 'shipped' ? `<button class="status-btn btn-deliver" onclick="updateOrderStatus('${order.id}', 'delivered')">🎉 Đã giao</button>` : ''}
+                        ${order.status !== 'delivered' && order.status !== 'cancelled' ? `<button class="status-btn btn-cancel" onclick="updateOrderStatus('${order.id}', 'cancelled')">❌ Hủy</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function updateOrderStatus(orderId, newStatus) {
+            showToast('Đang cập nhật...', 'info');
+            try {
+                const res = await fetch('/api/staff/order/status', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orderId, status: newStatus, username: currentCustomer.username })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Cập nhật thành công!', 'success');
+                    await renderCustomerCard();
+                    
+                    // Gửi thông báo cho khách
+                    const statusText = { 'confirmed': 'đã xác nhận', 'shipped': 'đang giao', 'delivered': 'đã giao', 'cancelled': 'đã hủy' };
+                    await fetch('/api/chat/send', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            username: currentCustomer.username,
+                            senderName: 'Hệ thống',
+                            message: `📢 Thông báo: Đơn hàng #${orderId} của bạn ${statusText[newStatus] || newStatus}.`,
+                            to: currentCustomer.username
+                        })
+                    });
+                } else {
+                    showToast(data.message || 'Cập nhật thất bại!', 'error');
+                }
+            } catch (e) {
+                showToast('Lỗi kết nối!', 'error');
+            }
+        }
+        
+        // ========== CHAT ==========
+        async function renderChatMessages() {
+            const container = document.getElementById('chatMessages');
+            const userMessages = allMessages.filter(m => m.username === currentCustomer?.username);
+            
+            if (!userMessages.length) {
+                container.innerHTML = '<div style="text-align:center; padding:2rem; color:rgba(255,255,255,0.4);"><i class="fas fa-comment-dots" style="font-size:48px; margin-bottom:1rem; display:block;"></i>Chưa có tin nhắn, hãy gửi lời chào đến khách hàng!</div>';
+                return;
+            }
+            
+            container.innerHTML = userMessages.map(msg => `
+                <div class="message ${msg.to === 'staff' ? 'received' : 'sent'}">
+                    <div class="message-text">${escapeHtml(msg.message)}</div>
+                    <div class="message-time">${new Date(msg.timestamp).toLocaleString('vi-VN')}</div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text || !currentCustomer) return;
+            
+            try {
+                const res = await fetch('/api/chat/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: currentCustomer.username,
+                        senderName: currentStaff.fullname || currentStaff.username,
+                        message: text,
+                        to: currentCustomer.username
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    allMessages.push(data.chat);
+                    input.value = '';
+                    await renderChatMessages();
+                    showToast('Đã gửi tin nhắn!', 'success');
+                }
+            } catch (e) {
+                showToast('Lỗi gửi tin nhắn!', 'error');
+            }
+        }
+        
+        async function suggestProduct() {
+            const products = [
+                { name: "FJ Titan X9", price: "65.990.000đ" },
+                { name: "ASUS ROG Strix G18", price: "69.990.000đ" },
+                { name: "FJ Phantom G5", price: "45.990.000đ" },
+                { name: "MSI Titan GT77 HX", price: "89.990.000đ" }
+            ];
+            const productList = products.map(p => `${p.name} - ${p.price}`).join('\n');
+            const msg = prompt(`📋 Danh sách sản phẩm gợi ý:\n${productList}\n\nNhập tên sản phẩm để gợi ý cho khách:`);
+            if (msg && currentCustomer) {
+                await fetch('/api/chat/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: currentCustomer.username,
+                        senderName: currentStaff.fullname || currentStaff.username,
+                        message: `💡 Gợi ý sản phẩm: ${msg}`,
+                        to: currentCustomer.username
+                    })
+                });
+                await loadData();
+                await renderChatMessages();
+                showToast('Đã gửi gợi ý sản phẩm!', 'success');
+            }
+        }
+        
+        // ========== POLLING (Real-time) ==========
+        async function checkForNewMessages() {
+            try {
+                const res = await fetch('/api/chat/all');
+                const data = await res.json();
+                if (data.success) {
+                    const oldMessagesCount = allMessages.length;
+                    allMessages = data.messages || [];
+                    
+                    // Phát hiện tin nhắn mới từ khách
+                    const newMessages = allMessages.slice(oldMessagesCount);
+                    const newCustomerMessages = newMessages.filter(m => m.to === 'staff' && m.username !== currentStaff?.username);
+                    
+                    if (newCustomerMessages.length > 0) {
+                        const uniqueCustomers = [...new Set(newCustomerMessages.map(m => m.username))];
+                        for (let customerName of uniqueCustomers) {
+                            const customer = customers.find(c => c.username === customerName);
+                            if (customer && (!currentCustomer || currentCustomer.username !== customerName)) {
+                                startTitleBlink(customer.fullname || customer.username);
+                            }
+                        }
+                        showToast(`📩 Có ${newCustomerMessages.length} tin nhắn mới!`, 'info');
+                        renderCustomerList();
+                        
+                        // Nếu đang chat với khách nào đó, cập nhật chat
+                        if (currentCustomer) {
+                            const customerNewMsgs = newMessages.filter(m => m.username === currentCustomer.username);
+                            if (customerNewMsgs.length > 0) {
+                                await renderChatMessages();
+                                // Tự động đánh dấu đã đọc
+                                for (let msg of customerNewMsgs) {
+                                    if (msg.to === 'staff') {
+                                        await fetch(`/api/chat/read/${msg.id}`, { method: 'POST' });
+                                        msg.isRead = true;
+                                    }
+                                }
+                                renderCustomerList();
+                            }
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Polling error:', e);
+            }
+        }
+        
+        function startPolling() {
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = setInterval(checkForNewMessages, 2000);
+        }
+        
+        // ========== UTILS ==========
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}" style="margin-right:10px;color:#ff6b35;"></i>${msg}`;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // Khôi phục title khi tab được focus
+        window.addEventListener('focus', () => {
+            stopTitleBlink();
+        });
+        
+        // Check existing session
+        const savedStaff = localStorage.getItem('staffUser');
+        if (savedStaff) {
+            try {
+                currentStaff = JSON.parse(savedStaff);
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'flex';
+                document.getElementById('staffName').innerHTML = currentStaff.fullname || currentStaff.username;
+                document.getElementById('staffAvatar').innerHTML = currentStaff.username.charAt(0).toUpperCase();
+                loadData();
+                startPolling();
+            } catch(e) {}
+        }
+        
+        // Save original title
+        originalTitle = document.title;
+    </script>
+</body>
+</html>

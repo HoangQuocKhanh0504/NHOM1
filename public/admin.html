@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | FJ COMPUTER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Space Grotesk', sans-serif; background: #0a0a0f; color: #fff; overflow-x: hidden; }
+        .navbar { position: sticky; top: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); z-index: 1000; padding: 0.8rem 2rem; border-bottom: 1px solid rgba(255,107,35,0.3); }
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 800; background: linear-gradient(135deg, #ff6b35, #f7931e); -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration: none; }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a { color: #fff; text-decoration: none; font-weight: 500; transition: 0.3s; font-size: 14px; }
+        .nav-links a:hover { color: #ff6b35; }
+        .logout-btn { padding: 0.5rem 1.2rem; background: rgba(255,68,68,0.2); border: 1px solid rgba(255,68,68,0.3); border-radius: 30px; color: #ff4444; cursor: pointer; transition: 0.3s; }
+        .logout-btn:hover { background: rgba(255,68,68,0.4); }
+        .page-header { background: linear-gradient(135deg, #0f0f1a, #050508); padding: 2rem 2rem; text-align: center; border-bottom: 1px solid rgba(255,107,35,0.2); }
+        .page-header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .page-header h1 span { background: linear-gradient(135deg, #ff6b35, #f7931e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .page-header p { color: rgba(255,255,255,0.5); }
+        .stats-grid { max-width: 1400px; margin: 2rem auto 0; padding: 0 2rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+        .stat-card { background: rgba(255,255,255,0.03); border-radius: 20px; padding: 1.5rem; border: 1px solid rgba(255,107,53,0.15); transition: 0.3s; }
+        .stat-card:hover { border-color: #ff6b35; transform: translateY(-3px); }
+        .stat-number { font-size: 2rem; font-weight: 800; color: #ff6b35; }
+        .stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-top: 0.3rem; }
+        .tabs { max-width: 1400px; margin: 2rem auto 0; padding: 0 2rem; display: flex; gap: 0.5rem; flex-wrap: wrap; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .tab-btn { padding: 0.8rem 1.5rem; background: transparent; border: none; color: rgba(255,255,255,0.6); cursor: pointer; transition: 0.3s; font-size: 1rem; border-bottom: 2px solid transparent; }
+        .tab-btn.active { color: #ff6b35; border-bottom-color: #ff6b35; }
+        .tab-btn:hover:not(.active) { color: #fff; }
+        .tab-content { display: none; max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .tab-content.active { display: block; }
+        .add-btn { background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; padding: 0.8rem 1.5rem; border-radius: 40px; color: white; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 1.5rem; transition: 0.3s; }
+        .add-btn:hover { transform: scale(1.02); }
+        .table-container { background: rgba(255,255,255,0.03); border-radius: 20px; overflow-x: auto; border: 1px solid rgba(255,107,53,0.15); }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 1rem; background: rgba(255,107,53,0.1); color: #ff6b35; font-weight: 600; }
+        td { padding: 0.8rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.8); }
+        tr:hover td { background: rgba(255,107,53,0.05); }
+        .product-img { width: 50px; height: 50px; object-fit: cover; border-radius: 10px; }
+        .action-btns { display: flex; gap: 0.5rem; }
+        .edit-btn, .delete-btn { padding: 0.3rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.8rem; transition: 0.3s; }
+        .edit-btn { background: rgba(0,212,255,0.2); border: 1px solid rgba(0,212,255,0.3); color: #00d4ff; }
+        .edit-btn:hover { background: rgba(0,212,255,0.4); }
+        .delete-btn { background: rgba(255,68,68,0.2); border: 1px solid rgba(255,68,68,0.3); color: #ff4444; }
+        .delete-btn:hover { background: rgba(255,68,68,0.4); }
+        .user-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; background: rgba(255,107,53,0.2); color: #ff6b35; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(20px); z-index: 2000; display: none; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: linear-gradient(135deg, #0a0f1a, #05080f); border-radius: 32px; max-width: 600px; width: 90%; padding: 2rem; border: 1px solid rgba(255,107,53,0.3); }
+        .modal-content h3 { margin-bottom: 1.5rem; color: #ff6b35; }
+        .modal-content input, .modal-content textarea, .modal-content select { width: 100%; padding: 0.8rem; margin-bottom: 1rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; font-family: inherit; }
+        .modal-content input:focus, .modal-content textarea:focus { outline: none; border-color: #ff6b35; }
+        .modal-buttons { display: flex; gap: 1rem; margin-top: 1rem; }
+        .modal-buttons button { flex: 1; padding: 0.8rem; border-radius: 30px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .save-btn { background: linear-gradient(135deg, #ff6b35, #f7931e); border: none; color: white; }
+        .cancel-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; }
+        .toast { position: fixed; bottom: 30px; right: 30px; background: #1a1a2e; border-left: 4px solid #ff6b35; padding: 1rem 1.5rem; border-radius: 12px; z-index: 2100; color: white; animation: slideInRight 0.3s; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        footer { text-align: center; padding: 2rem; color: rgba(255,255,255,0.4); border-top: 1px solid rgba(255,107,53,0.1); margin-top: 2rem; }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .tabs { justify-content: center; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo"><i class="fas fa-microchip"></i> FJ COMPUTER | ADMIN</a>
+            <div class="nav-links">
+                <a href="index.html">TRANG CHỦ</a>
+                <a href="sanpham.html">SẢN PHẨM</a>
+                <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>👑 <span>Admin Dashboard</span></h1>
+        <p>Quản lý sản phẩm, theo dõi khách hàng và thống kê</p>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-number" id="totalProducts">0</div><div class="stat-label">Tổng sản phẩm</div></div>
+        <div class="stat-card"><div class="stat-number" id="totalUsers">0</div><div class="stat-label">Tổng người dùng</div></div>
+        <div class="stat-card"><div class="stat-number" id="totalOrders">0</div><div class="stat-label">Tổng đơn hàng</div></div>
+        <div class="stat-card"><div class="stat-number" id="totalRevenue">0đ</div><div class="stat-label">Doanh thu</div></div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('products')"><i class="fas fa-box"></i> Sản phẩm</button>
+        <button class="tab-btn" onclick="showTab('users')"><i class="fas fa-users"></i> Khách hàng</button>
+        <button class="tab-btn" onclick="showTab('orders')"><i class="fas fa-shopping-cart"></i> Đơn hàng</button>
+        <button class="tab-btn" onclick="showTab('passwordLogs')"><i class="fas fa-key"></i> Logs đổi mật khẩu</button>
+        <button class="tab-btn" onclick="showTab('loginLogs')"><i class="fas fa-history"></i> Login logs</button>
+    </div>
+
+    <!-- Products Tab -->
+    <div id="productsTab" class="tab-content active">
+        <button class="add-btn" onclick="openAddProductModal()"><i class="fas fa-plus"></i> Thêm sản phẩm mới</button>
+        <div class="table-container">
+            <table><thead><tr><th>ID</th><th>Hình ảnh</th><th>Tên sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Thao tác</th></tr></thead><tbody id="productsTable"></tbody></table>
+        </div>
+    </div>
+
+    <!-- Users Tab -->
+    <div id="usersTab" class="tab-content">
+        <div class="table-container">
+            <table><thead><tr><th>ID</th><th>Tên đăng nhập</th><th>Email</th><th>Ngày đăng ký</th><th>Lần đổi MK cuối</th><th>Điểm</th><th>Thao tác</th></tr></thead><tbody id="usersTable"></tbody></table>
+        </div>
+    </div>
+
+    <!-- Orders Tab -->
+    <div id="ordersTab" class="tab-content">
+        <div class="table-container"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
+    </div>
+
+    <!-- Password Change Logs Tab -->
+    <div id="passwordLogsTab" class="tab-content">
+        <div class="table-container">
+            <table><thead><tr><th>Thời gian</th><th>Tên đăng nhập</th><th>Hành động</th><th>IP</th></tr></thead><tbody id="passwordLogsTable"></tbody></table>
+        </div>
+    </div>
+
+    <!-- Login Logs Tab -->
+    <div id="loginLogsTab" class="tab-content">
+        <div class="table-container">
+            <table><thead><tr><th>Thời gian</th><th>Tên đăng nhập</th><th>Trạng thái</th><th>IP</th></tr></thead><tbody id="loginLogsTable"></tbody></table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content"><h3 id="modalTitle">Thêm sản phẩm</h3><input type="hidden" id="productId"><input type="text" id="productName" placeholder="Tên sản phẩm"><input type="text" id="productSpecs" placeholder="Thông số"><input type="number" id="productPrice" placeholder="Giá"><input type="text" id="productImage" placeholder="URL hình ảnh"><select id="productCategory"><option value="pc">PC Gaming</option><option value="laptop">Laptop</option><option value="accessory">Phụ kiện</option></select><textarea id="productDesc" rows="3" placeholder="Mô tả"></textarea><div class="modal-buttons"><button class="save-btn" onclick="saveProduct()">Lưu</button><button class="cancel-btn" onclick="closeModal()">Hủy</button></div></div>
+    </div>
+
+    <footer><p>© 2025 FJ COMPUTER - Trang quản trị</p></footer>
+
+    <script>
+        let products = [], users = [];
+
+        function checkAdmin() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            if (currentUser.role !== 'admin') {
+                alert('Bạn không có quyền truy cập!');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function loadData() { loadProducts(); loadUsers(); loadOrders(); updateStats(); loadPasswordLogs(); loadLoginLogs(); }
+
+        function loadProducts() {
+            const saved = localStorage.getItem('admin_products');
+            if (saved) products = JSON.parse(saved);
+            else { products = []; localStorage.setItem('admin_products', JSON.stringify(products)); }
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const tbody = document.getElementById('productsTable');
+            if (products.length === 0) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center">Chưa có sản phẩm</td></tr>'; return; }
+            tbody.innerHTML = products.map(p => `<tr><td>${p.id}</td><td><img src="${p.image}" class="product-img" onerror="this.src='https://via.placeholder.com/50'"></td><td>${p.name}</td><td>${p.category}</td><td>${p.price.toLocaleString('vi-VN')}đ</td><td class="action-btns"><button class="edit-btn" onclick="editProduct(${p.id})">Sửa</button><button class="delete-btn" onclick="deleteProduct(${p.id})">Xóa</button></td></tr>`).join('');
+        }
+
+        function editProduct(id) { const p = products.find(p=>p.id===id); if(p){ document.getElementById('productId').value=p.id; document.getElementById('productName').value=p.name; document.getElementById('productSpecs').value=p.specs; document.getElementById('productPrice').value=p.price; document.getElementById('productImage').value=p.image; document.getElementById('productCategory').value=p.category; document.getElementById('productDesc').value=p.description||''; document.getElementById('modalTitle').innerText='Sửa sản phẩm'; document.getElementById('productModal').classList.add('active'); } }
+        function openAddProductModal() { document.getElementById('productId').value=''; document.getElementById('productName').value=''; document.getElementById('productSpecs').value=''; document.getElementById('productPrice').value=''; document.getElementById('productImage').value=''; document.getElementById('productCategory').value='pc'; document.getElementById('productDesc').value=''; document.getElementById('modalTitle').innerText='Thêm sản phẩm'; document.getElementById('productModal').classList.add('active'); }
+        function saveProduct() { const id=document.getElementById('productId').value; const p={id:id?parseInt(id):Date.now(), name:document.getElementById('productName').value, specs:document.getElementById('productSpecs').value, price:parseInt(document.getElementById('productPrice').value), image:document.getElementById('productImage').value, category:document.getElementById('productCategory').value, description:document.getElementById('productDesc').value}; if(!p.name||!p.price){showToast('Vui lòng điền đủ thông tin!','error');return;} if(id){const idx=products.findIndex(p=>p.id===parseInt(id)); if(idx!==-1) products[idx]=p; showToast('Đã cập nhật!','success');} else { products.push(p); showToast('Đã thêm!','success');} localStorage.setItem('admin_products',JSON.stringify(products)); renderProducts(); closeModal(); }
+        function deleteProduct(id){ if(confirm('Xóa sản phẩm?')){ products=products.filter(p=>p.id!==id); localStorage.setItem('admin_products',JSON.stringify(products)); renderProducts(); showToast('Đã xóa!','success'); } }
+        function loadUsers(){ users=JSON.parse(localStorage.getItem('fj_users')||'[]'); renderUsers(); }
+        function renderUsers(){ const tbody=document.getElementById('usersTable'); if(users.length===0){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center">Chưa có người dùng</td></tr>'; return; } tbody.innerHTML=users.map(u=>`<tr><td>${u.id||'-'}</td><td>${u.username}</td><td>${u.email}</td><td>${u.createdAt?new Date(u.createdAt).toLocaleDateString('vi-VN'):'-'}</td><td>${u.lastPasswordChange?new Date(u.lastPasswordChange).toLocaleDateString('vi-VN'):'Chưa đổi'}</td><td>${u.loyaltyPoints||0}</td><td><button class="delete-btn" onclick="deleteUser('${u.username}')">Xóa</button></td></tr>`).join(''); updateStats(); }
+        function deleteUser(username){ if(confirm(`Xóa ${username}?`)){ users=users.filter(u=>u.username!==username); localStorage.setItem('fj_users',JSON.stringify(users)); renderUsers(); showToast('Đã xóa!','success'); } }
+        function loadOrders(){ const orders=JSON.parse(localStorage.getItem('fj_orders')||'[]'); const tbody=document.getElementById('ordersTable'); if(orders.length===0){ tbody.innerHTML='<tr><td colspan="5" style="text-align:center">Chưa có đơn hàng</td></tr>'; return; } tbody.innerHTML=orders.map(o=>`<tr><td>${o.id}</td><td>${o.customer?.fullName||'-'}</td><td>${new Date(o.date).toLocaleDateString('vi-VN')}</td><td>${o.total?.toLocaleString('vi-VN')||0}đ</td><td><span class="user-badge">${o.status==='pending'?'Đang xử lý':'Đã giao'}</span></td></tr>`).join(''); updateStats(); }
+        function loadPasswordLogs(){ const logs=JSON.parse(localStorage.getItem('fj_password_logs')||'[]'); const tbody=document.getElementById('passwordLogsTable'); if(logs.length===0){ tbody.innerHTML='<tr><td colspan="4" style="text-align:center">Chưa có log</td></tr>'; return; } tbody.innerHTML=logs.slice().reverse().map(log=>`<tr><td>${new Date(log.timestamp).toLocaleString('vi-VN')}</td><td>${log.username}</td><td>${log.action==='change'?'🔄 Đổi mật khẩu':'🔓 Quên mật khẩu'}</td><td>${log.ip||'-'}</td></tr>`).join(''); }
+        function loadLoginLogs(){ const logs=JSON.parse(localStorage.getItem('fj_login_logs')||'[]'); const tbody=document.getElementById('loginLogsTable'); if(logs.length===0){ tbody.innerHTML='<tr><td colspan="4" style="text-align:center">Chưa có log</td></tr>'; return; } tbody.innerHTML=logs.slice().reverse().map(log=>`<tr><td>${new Date(log.timestamp).toLocaleString('vi-VN')}</td><td>${log.username}</td><td>${log.success?'✅ Thành công':'❌ Thất bại'}</td><td>${log.ip||'-'}</td></tr>`).join(''); }
+        function updateStats(){ document.getElementById('totalProducts').innerText=products.length; document.getElementById('totalUsers').innerText=users.length; const orders=JSON.parse(localStorage.getItem('fj_orders')||'[]'); document.getElementById('totalOrders').innerText=orders.length; const revenue=orders.reduce((s,o)=>s+(o.total||0),0); document.getElementById('totalRevenue').innerText=revenue.toLocaleString('vi-VN')+'đ'; }
+        function showTab(tab){ document.querySelectorAll('.tab-btn').forEach(btn=>btn.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(content=>content.classList.remove('active')); if(tab==='products'){ document.querySelectorAll('.tab-btn')[0].classList.add('active'); document.getElementById('productsTab').classList.add('active'); } else if(tab==='users'){ document.querySelectorAll('.tab-btn')[1].classList.add('active'); document.getElementById('usersTab').classList.add('active'); } else if(tab==='orders'){ document.querySelectorAll('.tab-btn')[2].classList.add('active'); document.getElementById('ordersTab').classList.add('active'); loadOrders(); } else if(tab==='passwordLogs'){ document.querySelectorAll('.tab-btn')[3].classList.add('active'); document.getElementById('passwordLogsTab').classList.add('active'); loadPasswordLogs(); } else if(tab==='loginLogs'){ document.querySelectorAll('.tab-btn')[4].classList.add('active'); document.getElementById('loginLogsTab').classList.add('active'); loadLoginLogs(); } }
+        function closeModal(){ document.getElementById('productModal').classList.remove('active'); }
+        function logout(){ localStorage.removeItem('adminLoggedIn'); localStorage.removeItem('currentUser'); window.location.href='index.html'; }
+        function showToast(msg,type){ const t=document.createElement('div'); t.className='toast'; t.innerHTML=`<i class="fas ${type==='success'?'fa-check-circle':'fa-exclamation-circle'}" style="margin-right:10px;color:#ff6b35;"></i>${msg}`; document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+        checkAdmin(); loadData();
+    </script>
+</body>
+</html>
