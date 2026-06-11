@@ -1,9 +1,9 @@
-echo # NHOM1 > README.md
-echo. >> README.md
-echo ## 🔗 Demo Web >> README.md
-echo. >> README.md
-echo ^<div align="center"^> >> README.md
-echo   ^<a href="https://rgr7qwg4-3000.asse.devtunnels.ms/index.html" style="font-size: 20px; background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;"^> >> README.md
-echo     🔥 BẤM VÀO ĐÂY 🔥 >> README.md
-echo   ^</a^> >> README.md
-echo ^</div^> >> README.md
+# NHOM1
+
+## 🔗 Demo Web
+
+<p align="center">
+  <a href="https://rgr7qwg4-3000.asse.devtunnels.ms/index.html" target="_blank" style="display: inline-block; padding: 12px 28px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-size: 18px; font-weight: bold; text-decoration: none; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s;">
+    🖱️ NHẤN VÀO ĐÂY ĐỂ XEM WEB
+  </a>
+</p>
